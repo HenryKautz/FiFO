@@ -345,6 +345,48 @@ SAT
 (COLOR E RED)
 ```
 
+A second example is n-queens: place n queens on an n × n board so that no two attack each other. The board size is an alias, so changing the one line `(alias n 8)` changes the problem. The geometry of the board is captured entirely by a static predicate: a static quantified formula derives `(attacks r1 c1 r2 c2)` for every pair of distinct squares that share a row, column, or diagonal, listing each unordered pair once. The only non-static predicate is `queen`, and two schemas assert (1) every row holds a queen and (2) no two attacking squares both hold one. Because same-row pairs are attacks, (2) also makes the queen in each row unique.
+
+```
+(alias n 8)
+(domain Index (range 1 n))
+
+;; (attacks r1 c1 r2 c2): distinct squares sharing a row, column, or diagonal,
+;; with (r1 c1) before (r2 c2) in row-major order
+(static
+ (all (r1 c1 r2 c2) Index
+      (and (or (< r1 r2) (and (= r1 r2) (< c1 c2)))
+           (or (= r1 r2)
+               (= c1 c2)
+               (= (- r2 r1) (- c2 c1))
+               (= (- r2 r1) (- c1 c2))))
+      (attacks r1 c1 r2 c2)))
+
+;; Every row holds a queen
+(all r Index true
+     (exists c Index true (queen r c)))
+
+;; No two queens attack each other
+(all (r1 c1 r2 c2) Index (attacks r1 c1 r2 c2)
+     (not (and (queen r1 c1) (queen r2 c2))))
+```
+
+Since `attacks` is static, its tests are evaluated by the interpreter and the predicate itself never appears in the CNF; only the 64 `queen` atoms do. Running `solve` yields a placement such as:
+
+```
+SAT
+(QUEEN 1 1)
+(QUEEN 7 2)
+(QUEEN 4 3)
+(QUEEN 6 4)
+(QUEEN 8 5)
+(QUEEN 2 6)
+(QUEEN 5 7)
+(QUEEN 3 8)
+```
+
+and counting its models with `wmc.sh` gives 92, the known number of solutions to 8-queens. The file is `tests/tests_solve/test_queens.wff`.
+
 Deduction 
 ---------------------------------------
 

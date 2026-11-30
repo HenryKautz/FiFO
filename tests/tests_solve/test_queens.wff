@@ -1,0 +1,25 @@
+;; n-queens: place n queens on an n x n board so that no two attack each other.
+;; (queen r c) means a queen stands at row r, column c.
+
+(alias n 8)
+(domain Index (range 1 n))
+
+;; Static: (attacks r1 c1 r2 c2) holds when the two distinct squares share a
+;; row, column, or diagonal.  Each unordered pair is listed once, with
+;; (r1 c1) before (r2 c2) in row-major order.
+(static
+ (all (r1 c1 r2 c2) Index
+      (and (or (< r1 r2) (and (= r1 r2) (< c1 c2)))
+           (or (= r1 r2)
+               (= c1 c2)
+               (= (- r2 r1) (- c2 c1))
+               (= (- r2 r1) (- c1 c2))))
+      (attacks r1 c1 r2 c2)))
+
+;; Every row holds a queen.
+(all r Index true
+     (exists c Index true (queen r c)))
+
+;; No two queens attack each other.
+(all (r1 c1 r2 c2) Index (attacks r1 c1 r2 c2)
+     (not (and (queen r1 c1) (queen r2 c2))))
